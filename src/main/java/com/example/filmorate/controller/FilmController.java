@@ -1,10 +1,6 @@
 package com.example.filmorate.controller;
 
-import com.example.filmorate.exception.FilmAlreadyExistException;
-import com.example.filmorate.exception.FilmNotFoundException;
-import com.example.filmorate.exception.UserNotFoundException;
 import com.example.filmorate.model.Film;
-
 
 import com.example.filmorate.storage.FilmStorage;
 import jakarta.validation.Valid;
@@ -16,30 +12,31 @@ import java.util.*;
 
 @Slf4j
 @RestController
-@RequestMapping("/films")
 @RequiredArgsConstructor
 public class FilmController {
     private final FilmStorage filmStorage;
 
-    @GetMapping
+    @GetMapping("/films")
     public List<Film> findAll(){
         return filmStorage.findAll();
     }
 
-    @PostMapping
+    @PostMapping("/film")
     public Film create(@RequestBody @Valid Film film){
         return filmStorage.create(film);
     }
 
-    @PutMapping()
+    @PutMapping("/film/{filmId}")
     public Film update(@RequestBody @Valid Film film){
         return filmStorage.update(film);
     }
 
-    @GetMapping
-    public Optional<Film> findById(@RequestBody @Valid long id){
+    @GetMapping("/film/{filmId}")
+    public Optional<Film> findById(@RequestBody @Valid int id){
         return filmStorage.findById(id);
     }
 
-    @DeleteMapping
+    @DeleteMapping("/film/{filmId}")
+    public void deleteFilm(@RequestBody @Valid int filmId){filmStorage.delete(filmId);}
+
 }

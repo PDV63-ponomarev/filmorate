@@ -67,7 +67,7 @@ public class InMemoryFilmStorage implements FilmStorage{
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(int id) {
 
         if (films.remove(id) == null) {
             throw new FilmNotFoundException("Фильм с id=" + id + " не найден");
@@ -82,7 +82,8 @@ public class InMemoryFilmStorage implements FilmStorage{
     }
 
     @Override
-    public Optional<Film> findById(Long id) {
-        return Optional.ofNullable(films.get(id));
+    public Optional<Film> findById(int filmId) {
+        log.info("GET. Запрос фильма с ID: {}", filmId);
+        return Optional.ofNullable(films.get(filmId));
     }
 }
