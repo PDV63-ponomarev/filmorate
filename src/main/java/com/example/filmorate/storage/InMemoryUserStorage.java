@@ -11,8 +11,8 @@ import java.util.*;
 @Slf4j
 @Component
 public class InMemoryUserStorage implements UserStorage{
-    private final Map<Integer, User> users = new HashMap<>();
-    private int nextId = 1;
+    private final Map<Long, User> users = new HashMap<>();
+    private long nextId = 1;
 
     @Override
     public List<User> findAll() {
@@ -52,7 +52,7 @@ public class InMemoryUserStorage implements UserStorage{
         if (user.getId() == null) { // если id в модели типа Integer (рекомендуется)
             throw new UserNotFoundException("Id должен быть указан");
         }
-        int id = user.getId();
+        long id = user.getId();
 
         User existing = users.get(id);
         if (existing == null) {
@@ -84,7 +84,7 @@ public class InMemoryUserStorage implements UserStorage{
     }
 
     @Override
-    public void delete(int id) {
+    public void delete(long id) {
         if (users.remove(id) == null) {
             throw new UserNotFoundException("Пользователь с id=" + id + " не найден");
         }
@@ -92,7 +92,7 @@ public class InMemoryUserStorage implements UserStorage{
     }
 
     @Override
-    public Optional<User> findById(int id) {
+    public Optional<User> findById(long id) {
         log.info("GET. Запрос пользователя с ID: {}", id);
         return Optional.ofNullable(users.get(id));
     }

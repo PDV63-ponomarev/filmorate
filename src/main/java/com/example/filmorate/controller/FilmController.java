@@ -2,6 +2,7 @@ package com.example.filmorate.controller;
 
 import com.example.filmorate.model.Film;
 
+import com.example.filmorate.service.FilmService;
 import com.example.filmorate.storage.FilmStorage;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class FilmController {
     private final FilmStorage filmStorage;
+    private final FilmService filmService;
 
     @GetMapping("/films")
     public List<Film> findAll(){
@@ -38,5 +40,20 @@ public class FilmController {
 
     @DeleteMapping("/film/{filmId}")
     public void deleteFilm(@RequestBody @Valid int filmId){filmStorage.delete(filmId);}
+
+    @PutMapping("/{id}/like/{userId}")     // поставить лайк
+    public Film addLike(@PathVariable Long id, @PathVariable Long userId) {
+        return filmService.addLike(id, userId);
+    }
+
+    @DeleteMapping("/{id}/like/{userId}")  // убрать лайк
+    public Film removeLike(@PathVariable Long id, @PathVariable Long userId) {
+        return filmService.removeLike(id, userId);
+    }
+
+    @GetMapping("/popular")                // популярные (опц. ?count=)
+    public List<Film> getPopular(@RequestParam(defaultValue = "10") int count) {
+        return filmService.getPopular(count);
+    }
 
 }

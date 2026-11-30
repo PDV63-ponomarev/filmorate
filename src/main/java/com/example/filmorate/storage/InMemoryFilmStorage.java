@@ -12,8 +12,8 @@ import java.util.*;
 @Component
 @Slf4j
 public class InMemoryFilmStorage implements FilmStorage{
-    private final Map<Integer, Film> films = new HashMap<>();
-    private int nextId = 1;
+    private final Map<Long, Film> films = new HashMap<>();
+    private long nextId = 1;
 
     @Override
     public Film update(Film film) {
@@ -21,7 +21,7 @@ public class InMemoryFilmStorage implements FilmStorage{
         if (film.getId() == null) { // если id в модели типа Integer (рекомендуется)
             throw new UserNotFoundException("Id должен быть указан");
         }
-        int id = film.getId();
+        long id = film.getId();
 
         log.info("PUT. Редактирование фильма с ид: {}", id);
 
@@ -67,7 +67,7 @@ public class InMemoryFilmStorage implements FilmStorage{
     }
 
     @Override
-    public void delete(int id) {
+    public void delete(long id) {
 
         if (films.remove(id) == null) {
             throw new FilmNotFoundException("Фильм с id=" + id + " не найден");
@@ -82,7 +82,7 @@ public class InMemoryFilmStorage implements FilmStorage{
     }
 
     @Override
-    public Optional<Film> findById(int filmId) {
+    public Optional<Film> findById(long filmId) {
         log.info("GET. Запрос фильма с ID: {}", filmId);
         return Optional.ofNullable(films.get(filmId));
     }
