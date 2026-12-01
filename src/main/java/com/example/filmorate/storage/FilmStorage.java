@@ -12,8 +12,8 @@ public interface FilmStorage {
 
     Film update(Film film);
 
-    void delete(long id);
+    void delete(Long id);
 
-    Optional<Film> findById(long id);
+    Optional<Film> findById(Long id);
 
 }

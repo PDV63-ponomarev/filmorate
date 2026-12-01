@@ -11,44 +11,45 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 
-@Slf4j
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/films")
 public class FilmController {
-    private final FilmStorage filmStorage;
     private final FilmService filmService;
 
-    @GetMapping("/films")
+    @GetMapping
     public List<Film> findAll(){
-        return filmStorage.findAll();
+        return filmService.findAll();
     }
 
-    @PostMapping("/film")
+    @PostMapping
     public Film create(@RequestBody @Valid Film film){
-        return filmStorage.create(film);
+        return filmService.create(film);
     }
 
-    @PutMapping("/film/{filmId}")
+    @PutMapping
     public Film update(@RequestBody @Valid Film film){
-        return filmStorage.update(film);
+        return filmService.update(film);
     }
 
-    @GetMapping("/film/{filmId}")
-    public Optional<Film> findById(@RequestBody @Valid int id){
-        return filmStorage.findById(id);
+    @GetMapping("/{filmId}")
+    public Optional<Film> findById(@PathVariable @Valid Long filmId){
+        return filmService.findById(filmId);
     }
 
-    @DeleteMapping("/film/{filmId}")
-    public void deleteFilm(@RequestBody @Valid int filmId){filmStorage.delete(filmId);}
-
-    @PutMapping("/{id}/like/{userId}")     // поставить лайк
-    public Film addLike(@PathVariable Long id, @PathVariable Long userId) {
-        return filmService.addLike(id, userId);
+    @DeleteMapping("/{filmId}")
+    public void deleteFilm(@PathVariable @Valid Long filmId) {
+        filmService.delete(filmId);
     }
 
-    @DeleteMapping("/{id}/like/{userId}")  // убрать лайк
-    public Film removeLike(@PathVariable Long id, @PathVariable Long userId) {
-        return filmService.removeLike(id, userId);
+    @PutMapping("/{filmId}/like/{userId}")     // поставить лайк
+    public Film addLike(@PathVariable Long filmId, @PathVariable Long userId) {
+        return filmService.addLike(filmId, userId);
+    }
+
+    @DeleteMapping("/{filmId}/like/{userId}")  // убрать лайк
+    public Film removeLike(@PathVariable Long filmId, @PathVariable Long userId) {
+        return filmService.removeLike(filmId, userId);
     }
 
     @GetMapping("/popular")                // популярные (опц. ?count=)

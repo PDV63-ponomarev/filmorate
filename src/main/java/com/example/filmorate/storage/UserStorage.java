@@ -12,7 +12,7 @@ public interface UserStorage {
 
     User update(User user);
 
-    void delete(long id);
+    void delete(Long id);
 
-    Optional<User> findById(long id);
+    Optional<User> findById(Long id);
 }

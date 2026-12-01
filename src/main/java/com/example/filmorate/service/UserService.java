@@ -20,6 +20,30 @@ public class UserService {
 
     private final UserStorage userStorage;
 
+    public List<User> findAll() {
+        return userStorage.findAll();
+    }
+
+    public User create(User user) {
+        return userStorage.create(user);
+    }
+
+    public User update(User user) {
+        // проверяем, что пользователь существует
+        getUserOrThrow(user.getId());
+        return userStorage.update(user);
+    }
+
+    public Optional<User> findById(Long id) {
+        getUserOrThrow(id);
+        return userStorage.findById(id);
+    }
+
+    public void delete(Long id) {
+        getUserOrThrow(id);
+        userStorage.delete(id);
+    }
+
     public User addFriend(long userId, long friendId) {
         User user = getUserOrThrow(userId);
         User friend = getUserOrThrow(friendId);

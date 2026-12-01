@@ -10,46 +10,45 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 
-@Slf4j
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/users")
 public class UserController {
-    private final UserStorage userStorage;
     private final UserService userService;
 
-    @GetMapping("/users")
+    @GetMapping
     public List<User> findAll(){
-        return userStorage.findAll();
+        return userService.findAll();
     }
 
-    @PostMapping("/user")
+    @PostMapping
     public User create(@RequestBody @Valid User user){
-       return userStorage.create(user);
+       return userService.create(user);
     }
 
-    @PutMapping("/user/{userId}")
+    @PutMapping
     public User update(@RequestBody @Valid User user){
-        return userStorage.update(user);
+        return userService.update(user);
     }
 
-    @GetMapping("/user/{userId}")
-    public Optional<User> findById(@RequestBody @Valid int id){
-        return userStorage.findById(id);
+    @GetMapping("/{userId}")
+    public Optional<User> findById(@PathVariable @Valid Long userId){
+        return userService.findById(userId);
     }
 
-    @DeleteMapping("/user/{userId}")
-    public void deleteFilm(@RequestBody @Valid int id){
-        userStorage.delete(id);
+    @DeleteMapping("/{userId}")
+    public void deleteUser(@PathVariable @Valid Long userId){
+        userService.delete(userId);
     }
 
-    @PutMapping("/{id}/friends/{friendId}")     // добавить в друзья
-    public User addFriend(@PathVariable Long id, @PathVariable Long friendId) {
-        return userService.addFriend(id, friendId);
+    @PutMapping("/{userId}/friends/{friendId}")     // добавить в друзья
+    public User addFriend(@PathVariable Long userId, @PathVariable Long friendId) {
+        return userService.addFriend(userId, friendId);
     }
 
-    @DeleteMapping("/{id}/friends/{friendId}")  // удалить из друзей
-    public User removeFriend(@PathVariable Long id, @PathVariable Long friendId) {
-        return userService.removeFriend(id, friendId);
+    @DeleteMapping("/{userId}/friends/{friendId}")  // удалить из друзей
+    public User removeFriend(@PathVariable Long userId, @PathVariable Long friendId) {
+        return userService.removeFriend(userId, friendId);
     }
 
     @GetMapping("/{id}/friends")                // список друзей
@@ -57,9 +56,9 @@ public class UserController {
         return userService.getFriends(id);
     }
 
-    @GetMapping("/{id}/friends/common/{otherId}") // общие друзья
-    public List<User> getCommonFriends(@PathVariable Long id, @PathVariable Long otherId) {
-        return userService.getCommonFriends(id, otherId);
+    @GetMapping("/{userId}/friends/common/{otherId}") // общие друзья
+    public List<User> getCommonFriends(@PathVariable Long userId, @PathVariable Long otherId) {
+        return userService.getCommonFriends(userId, otherId);
     }
 
 }

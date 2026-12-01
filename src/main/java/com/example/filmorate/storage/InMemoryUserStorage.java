@@ -84,7 +84,7 @@ public class InMemoryUserStorage implements UserStorage{
     }
 
     @Override
-    public void delete(long id) {
+    public void delete(Long id) {
         if (users.remove(id) == null) {
             throw new UserNotFoundException("Пользователь с id=" + id + " не найден");
         }
@@ -92,7 +92,7 @@ public class InMemoryUserStorage implements UserStorage{
     }
 
     @Override
-    public Optional<User> findById(long id) {
+    public Optional<User> findById(Long id) {
         log.info("GET. Запрос пользователя с ID: {}", id);
         return Optional.ofNullable(users.get(id));
     }
