@@ -27,6 +27,7 @@ public class User {
     @Past
     private LocalDate birthday;
 
+    @Builder.Default
     // id друзей
     private Set<Long> friends = new HashSet<>();
 }

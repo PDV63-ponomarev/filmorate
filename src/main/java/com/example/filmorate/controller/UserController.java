@@ -2,10 +2,8 @@ package com.example.filmorate.controller;
 
 import com.example.filmorate.model.User;
 import com.example.filmorate.service.UserService;
-import com.example.filmorate.storage.UserStorage;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -32,12 +30,12 @@ public class UserController {
     }
 
     @GetMapping("/{userId}")
-    public Optional<User> findById(@PathVariable @Valid Long userId){
+    public Optional<User> findById(@PathVariable Long userId){
         return userService.findById(userId);
     }
 
     @DeleteMapping("/{userId}")
-    public void deleteUser(@PathVariable @Valid Long userId){
+    public void deleteUser(@PathVariable Long userId){
         userService.delete(userId);
     }
 

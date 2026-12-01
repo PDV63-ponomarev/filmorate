@@ -2,7 +2,6 @@ package com.example.filmorate.storage;
 
 import com.example.filmorate.exception.FilmAlreadyExistException;
 import com.example.filmorate.exception.FilmNotFoundException;
-import com.example.filmorate.exception.UserNotFoundException;
 import com.example.filmorate.model.Film;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -19,7 +18,7 @@ public class InMemoryFilmStorage implements FilmStorage{
     public Film update(Film film) {
         // 1. Проверяем, что id передан и такой фильм существует
         if (film.getId() == null) { // если id в модели типа Integer (рекомендуется)
-            throw new UserNotFoundException("Id должен быть указан");
+            throw new FilmNotFoundException("Id должен быть указан");
         }
         long id = film.getId();
 
@@ -44,7 +43,7 @@ public class InMemoryFilmStorage implements FilmStorage{
         // 4. Сохраняем (put по существующему ключу перезаписывает)
         films.put(id, film);
 
-        log.info("Обновлён фильм: id={}, login={}", id, film.getName());
+        log.info("Обновлён фильм: id={}, name={}", id, film.getName());
         return film;
     }
 

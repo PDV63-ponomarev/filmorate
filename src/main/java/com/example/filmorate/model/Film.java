@@ -28,6 +28,7 @@ public class Film {
     @Positive
     private int duration;
 
+    @Builder.Default
     // id пользователей, поставивших лайк
     private Set<Long> likes = new HashSet<>();
 }

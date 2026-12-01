@@ -1,9 +1,8 @@
 package com.example.filmorate.service;
 
-import com.example.filmorate.exception.FilmAlreadyExistException;
+import com.example.filmorate.exception.FilmNotFoundException;
 import com.example.filmorate.exception.UserNotFoundException;
 import com.example.filmorate.model.Film;
-import com.example.filmorate.model.User;
 import com.example.filmorate.storage.FilmStorage;
 import com.example.filmorate.storage.UserStorage;
 import lombok.RequiredArgsConstructor;
@@ -20,9 +19,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FilmService {
 
-    private static final int POPULAR_LIMIT = 10;
 
     private final FilmStorage filmStorage;
+    private final UserStorage userStorage;
 
     public List<Film> findAll() {
         return filmStorage.findAll();
@@ -51,7 +50,7 @@ public class FilmService {
     public Film addLike(long filmId, long userId) {
         Film film = getFilmOrThrow(filmId);
         // проверяем, что пользователь существует
-        filmStorage.findById(userId)
+        userStorage.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("Пользователь с id=" + userId + " не найден"));
 
         // Set сам защитит от повторного лайка
@@ -63,6 +62,9 @@ public class FilmService {
     }
 
     public Film removeLike(long filmId, long userId) {
+        userStorage.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("Пользователь с id=" + userId + " не найден"));
+
         Film film = getFilmOrThrow(filmId);
         film.getLikes().remove(userId);
         filmStorage.update(film);
@@ -72,15 +74,15 @@ public class FilmService {
     }
 
     public List<Film> getPopular(int count) {
-        int limit = (count <= 0) ? POPULAR_LIMIT : count;
         return filmStorage.findAll().stream()
                 .sorted(Comparator.comparingInt((Film f) -> f.getLikes().size()).reversed())
-                .limit(limit)
+                .limit(count)
                 .collect(Collectors.toList());
     }
 
+
     private Film getFilmOrThrow(long id) {
         return filmStorage.findById(id)
-                .orElseThrow(() -> new FilmAlreadyExistException("Фильм с id=" + id + " не найден"));
+                .orElseThrow(() -> new FilmNotFoundException("Фильм с id=" + id + " не найден"));
     }
 }

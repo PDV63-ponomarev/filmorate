@@ -3,14 +3,14 @@ package com.example.filmorate.controller;
 import com.example.filmorate.model.Film;
 
 import com.example.filmorate.service.FilmService;
-import com.example.filmorate.storage.FilmStorage;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 
+@Validated
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/films")
