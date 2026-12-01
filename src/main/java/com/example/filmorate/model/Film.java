@@ -1,6 +1,8 @@
 package com.example.filmorate.model;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.validation.constraints.*;
 import lombok.Builder;
@@ -10,7 +12,7 @@ import lombok.Data;
 @Builder
 public class Film {
 
-    private Integer id;
+    private Long id;
 
     @NotBlank
     private String name;
@@ -25,4 +27,7 @@ public class Film {
 
     @Positive
     private int duration;
+
+    // id пользователей, поставивших лайк
+    private Set<Long> likes = new HashSet<>();
 }

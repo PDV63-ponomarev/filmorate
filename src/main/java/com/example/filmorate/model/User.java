@@ -1,6 +1,8 @@
 package com.example.filmorate.model;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.validation.constraints.*;
 import lombok.Builder;
@@ -10,7 +12,7 @@ import lombok.Data;
 @Builder
 public class User {
 
-    private Integer id;
+    private Long id;
 
     @Email(regexp = ".+@.+\\..+", message = "Email должен содержать @ и домен с точкой")
     @NotBlank
@@ -24,5 +26,8 @@ public class User {
 
     @Past
     private LocalDate birthday;
+
+    // id друзей
+    private Set<Long> friends = new HashSet<>();
 }
 
