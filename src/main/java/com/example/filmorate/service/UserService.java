@@ -44,6 +44,14 @@ public class UserService {
         userStorage.delete(id);
     }
 
+    public String statusFriend(boolean status){
+        if (status == false){
+            return "Не подтвержден";
+        } else {
+            return "Подтвержден";
+        }
+    }
+
     public User addFriend(long userId, long friendId) {
         User user = getUserOrThrow(userId);
         User friend = getUserOrThrow(friendId);
