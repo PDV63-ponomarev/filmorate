@@ -32,8 +32,8 @@ public class Film {
     // id пользователей, поставивших лайк
     private Set<Long> likes = new HashSet<>();
 
-    private Set<Style> style;
+    private Set<Genre> genres;
 
-    @NotBlank
+    @NotNull
     private Mpa mpa;
 }

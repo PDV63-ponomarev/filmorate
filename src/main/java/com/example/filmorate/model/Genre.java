@@ -1,10 +1,10 @@
 package com.example.filmorate.model;
 
-public enum Style {
+public enum Genre {
     COMEDY,
     DRAMA,
     CARTOON,
-    THILLER,
+    THRILLER,
     DOCUMENTARY,
     ACTION
 }

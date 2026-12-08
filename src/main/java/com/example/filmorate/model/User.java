@@ -1,8 +1,8 @@
 package com.example.filmorate.model;
 
 import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 import jakarta.validation.constraints.*;
 import lombok.Builder;
@@ -28,7 +28,6 @@ public class User {
     private LocalDate birthday;
 
     @Builder.Default
-    // id друзей
-    private Set<Long> friends = new HashSet<>();
+    private Map<Long, FriendshipStatus> friends = new HashMap<>();
 }
 
