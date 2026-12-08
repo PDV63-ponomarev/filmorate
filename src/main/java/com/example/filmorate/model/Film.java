@@ -31,4 +31,9 @@ public class Film {
     @Builder.Default
     // id пользователей, поставивших лайк
     private Set<Long> likes = new HashSet<>();
+
+    private Set<Style> style;
+
+    @NotBlank
+    private Mpa mpa;
 }
