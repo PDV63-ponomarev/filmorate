@@ -41,3 +41,9 @@ User
 3. Miro
 4. Lucidchart
 5. Diagrams.net
+
+<details>  
+<summary>Схема БД</summary>  
+
+![Схема базы данных](database schema.PNG)
+</details>  

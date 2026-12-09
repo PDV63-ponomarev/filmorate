@@ -1,0 +1,50 @@
+
+Table Films {
+  id Long [primary key]
+  name varchar(255) [not null]
+  description varchar(200)
+  release_Date date
+  duration integer
+  mpa_id int [not null, ref: > Mpa.id]
+}
+
+Table Users {
+  id Long [primary key]
+  email varchar(255) [not null, unique]
+  login varchar(50) [not null, unique]
+  name varchar(100)
+  birthday date
+}
+
+Table Mpa {
+  id Long [primary key]
+  name varchar [not null]
+}
+
+Table FilmLike {
+  film_id Long [ref: > Films.id]
+  user_id Long [ref: > Users.id]
+  indexes {
+     (film_id, user_id) [pk]
+    }
+}
+
+Table Genre {
+  id Long [primary key]
+  name varchar(50) [not null, unique]
+}
+
+Table FilmGenre {
+  film_id Long [ref: > Films.id]
+  genre_id Long [ref: > Genres.id]
+  indexes {
+    (film_id, genre_id) [pk]
+  }
+}
+
+Table Friendship {
+  user_id Long [ref: > Users.id]
+  friend_id Long [ref: > Users.id]
+  status varchar(20) [not null, note: 'UNCONFIRMED / CONFIRMED']
+  indexes { (user_id, friend_id) [pk] }
+}
