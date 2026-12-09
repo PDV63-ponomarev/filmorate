@@ -45,5 +45,4 @@ User
 <details>  
 <summary>Схема БД</summary>  
 <img src="database schema.PNG"> 
-![Схема базы данных](database schema.PNG)
 </details>  
