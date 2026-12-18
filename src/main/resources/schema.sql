@@ -1,52 +1,53 @@
-CREATE TABLE Mpa (
+CREATE TABLE IF NOT EXISTS Mpa (
     id BIGINT PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL CHECK (TRIM(name) <> '')
 );
 
-CREATE TABLE Films (
+CREATE TABLE IF NOT EXISTS Films (
     id BIGINT PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL CHECK (TRIM(name) <> ''),
     description VARCHAR(200),
-    release_date DATE,
-    duration INTEGER,
-    mpa_id INTEGER NOT NULL,
-    FOREIGN KEY (mpa_id) REFERENCES Mpa(id)
+    release_date DATE CHECK (release_date >= DATE '1895-12-28'),
+    duration INTEGER (duration > 0),
+    mpa_id BIGINT NOT NULL,
+    FOREIGN KEY (mpa_id) REFERENCES Mpa(id) ON DELETE RESTRICT
 );
 
-CREATE TABLE Users (
+CREATE TABLE IF NOT EXISTS Users (
     id BIGINT PRIMARY KEY,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    login VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE CHECK (email LIKE '%@%'),
+    login VARCHAR(50) NOT NULL UNIQUE  CHECK (login NOT LIKE '% %'),
     name VARCHAR(100),
     birthday DATE
 );
 
-CREATE TABLE FilmLike (
+CREATE TABLE IF NOT EXISTS FilmLike (
     film_id BIGINT,
     user_id BIGINT,
     PRIMARY KEY (film_id, user_id),
-    FOREIGN KEY (film_id) REFERENCES Films(id),
-    FOREIGN KEY (user_id) REFERENCES Users(id)
+    FOREIGN KEY (film_id) REFERENCES Films(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE Genre (
+CREATE TABLE IF NOT EXISTS Genre (
     id BIGINT PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE
+    name VARCHAR(50) NOT NULL UNIQUE TRIM(name) <> '')
 );
 
-CREATE TABLE FilmGenre (
+CREATE TABLE IF NOT EXISTS FilmGenre (
     film_id BIGINT,
     genre_id BIGINT,
     PRIMARY KEY (film_id, genre_id),
-    FOREIGN KEY (film_id) REFERENCES Films(id),
-    FOREIGN KEY (genre_id) REFERENCES Genre(id)
+    FOREIGN KEY (film_id) REFERENCES Films(id) ON DELETE CASCADE,
+    FOREIGN KEY (genre_id) REFERENCES Genre(id) ON DELETE CASCADE
 );
 
-CREATE TABLE Friendship (
+CREATE TABLE IF NOT EXISTS Friendship (
     user_id BIGINT,
     friend_id BIGINT,
     status VARCHAR(20) NOT NULL CHECK (status IN ('UNCONFIRMED', 'CONFIRMED')),
     PRIMARY KEY (user_id, friend_id),
-    FOREIGN KEY (user_id) REFERENCES Users(id),
-    FOREIGN KEY (friend_id) REFERENCES Users(id)
+    CHECK (user_id <> friend_id),
+    FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE,
+    FOREIGN KEY (friend_id) REFERENCES Users(id) ON DELETE CASCADE
 );
