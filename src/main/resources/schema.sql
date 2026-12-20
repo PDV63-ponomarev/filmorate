@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS Films (
     name VARCHAR(255) NOT NULL CHECK (TRIM(name) <> ''),
     description VARCHAR(200),
     release_date DATE CHECK (release_date >= DATE '1895-12-28'),
-    duration INTEGER (duration > 0),
+    duration INTEGER CHECK (duration > 0),
     mpa_id BIGINT NOT NULL,
     FOREIGN KEY (mpa_id) REFERENCES Mpa(id) ON DELETE RESTRICT
 );
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS FilmLike (
 
 CREATE TABLE IF NOT EXISTS Genre (
     id BIGINT PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE TRIM(name) <> '')
+    name VARCHAR(50) NOT NULL UNIQUE CHECK (TRIM(name) <> '')
 );
 
 CREATE TABLE IF NOT EXISTS FilmGenre (
