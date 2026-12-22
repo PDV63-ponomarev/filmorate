@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS Mpa (
 
 CREATE TABLE IF NOT EXISTS Films (
     id BIGINT PRIMARY KEY,
-    name VARCHAR(255) NOT NULL CHECK (TRIM(name) <> ''),
+    name VARCHAR(255) NOT NULL UNIQUE CHECK (TRIM(name) <> ''),
     description VARCHAR(200),
     release_date DATE CHECK (release_date >= DATE '1895-12-28'),
     duration INTEGER CHECK (duration > 0),

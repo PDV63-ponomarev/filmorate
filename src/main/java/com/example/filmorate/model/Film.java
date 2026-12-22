@@ -23,7 +23,7 @@ public class Film {
 
     @NotNull
     @PastOrPresent
-    private LocalDate releaseDate;
+    private LocalDate release_date;
 
     @Positive
     private int duration;

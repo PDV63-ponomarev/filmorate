@@ -119,6 +119,8 @@ public class UserDBStorage implements UserStorage {
 
     @Override
     public void delete(Long id) {
+        log.info("Удаление пользователя с id={}", id);
+
         int deleted = jdbcTemplate.update("DELETE FROM users WHERE id = ?", id);
 
         if (deleted == 0) {
