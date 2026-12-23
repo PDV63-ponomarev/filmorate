@@ -23,9 +23,9 @@ import java.time.LocalDate;
 import java.util.*;
 
 import org.slf4j.Logger;
+import org.springframework.stereotype.Service;
 
-@Repository
-@Primary
+@Component
 public class UserDBStorage implements UserStorage {
     private final Logger log = LoggerFactory.getLogger(UserDBStorage.class);
 
@@ -140,6 +140,58 @@ public class UserDBStorage implements UserStorage {
         }
         log.info("Найден пользователь: id={}, name={}", users.get(0).getId(), users.get(0).getName());
         return Optional.of(users.get(0));
+    }
+
+    @Override
+    public void addFriend(long userId, long friendId) {
+        // Проверяем, есть ли встречная заявка от friendId к userId
+        String checkSql = "SELECT status FROM Friendship WHERE user_id = ? AND friend_id = ?";
+        List<String> counterStatus = jdbcTemplate.query(
+                checkSql,
+                (rs, rn) -> rs.getString("status"),
+                friendId, userId);
+
+        if (!counterStatus.isEmpty()) {
+            // Встречная заявка есть -> подтверждаем дружбу у обоих
+            jdbcTemplate.update(
+                    "UPDATE Friendship SET status = 'CONFIRMED' WHERE user_id = ? AND friend_id = ?",
+                    userId, friendId);
+            jdbcTemplate.update(
+                    "UPDATE Friendship SET status = 'CONFIRMED' WHERE user_id = ? AND friend_id = ?",
+                    friendId, userId);
+            log.info("Дружба между {} и {} подтверждена", userId, friendId);
+        } else {
+            // Обычная заявка
+            jdbcTemplate.update(
+                    "INSERT INTO Friendship (user_id, friend_id, status) VALUES (?, ?, 'UNCONFIRMED')",
+                    userId, friendId);
+            log.info("Пользователь {} отправил заявку в друзья пользователю {}", userId, friendId);
+        }
+    }
+
+    @Override
+    public void removeFriend(long userId, long friendId) {
+        // Удаляем обе направленные записи
+        jdbcTemplate.update(
+                "DELETE FROM Friendship WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)",
+                userId, friendId, friendId, userId);
+        log.info("Пользователь {} и {} больше не друзья", userId, friendId);
+    }
+
+    @Override
+    public List<User> getFriends(long userId) {
+        String sql = "SELECT u.* FROM Users u " +
+                "JOIN Friendship f ON f.friend_id = u.id " +
+                "WHERE f.user_id = ?";
+        return jdbcTemplate.query(sql, userRowMapper, userId);
+    }
+
+    @Override
+    public List<User> getCommonFriends(long userId, long otherId) {
+        String sql = "SELECT u.* FROM Users u " +
+                "JOIN Friendship f1 ON f1.friend_id = u.id AND f1.user_id = ? " +
+                "JOIN Friendship f2 ON f2.friend_id = u.id AND f2.user_id = ?";
+        return jdbcTemplate.query(sql, userRowMapper, userId, otherId);
     }
 
 }

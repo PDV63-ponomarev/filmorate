@@ -2,11 +2,8 @@ package com.example.filmorate.storage.db;
 
 import com.example.filmorate.exception.FilmAlreadyExistException;
 import com.example.filmorate.exception.FilmNotFoundException;
-import com.example.filmorate.exception.UserAlreadyExistException;
 import com.example.filmorate.exception.UserNotFoundException;
 import com.example.filmorate.model.Film;
-import com.example.filmorate.model.Mpa;
-import com.example.filmorate.model.User;
 import com.example.filmorate.storage.FilmStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,17 +13,17 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-@Repository
-@Primary
+@Component
 public class FilmDBStorage implements FilmStorage {
 
     private final Logger log = LoggerFactory.getLogger(FilmDBStorage.class);
@@ -140,5 +137,38 @@ public class FilmDBStorage implements FilmStorage {
 
         log.info("Найден : id={}, name={}", films.get(0).getId(), films.get(0).getName());
         return Optional.of(films.get(0));
+    }
+
+    @Override
+    public void addLike(long filmId, long userId) {
+        String sql = "INSERT INTO FilmLike (film_id, user_id) VALUES (?, ?)";
+        try {
+            jdbcTemplate.update(sql, filmId, userId);
+        } catch (DuplicateKeyException e) {
+            // лайк уже стоит — по ТЗ это не ошибка, просто игнорируем
+            log.info("Лайк уже существует: filmId={}, userId={}", filmId, userId);
+        }
+    }
+
+    @Override
+    public void removeLike(long filmId, long userId) {
+        String sql = "DELETE FROM FilmLike WHERE film_id = ? AND user_id = ?";
+        int deleted = jdbcTemplate.update(sql, filmId, userId);
+        if (deleted == 0) {
+            log.info("Лайк не найден: filmId={}, userId={}", filmId, userId);
+        }
+    }
+
+    @Override
+    public List<Film> getPopular(int count) {
+        String sql = "SELECT f.id, f.name, f.description, f.release_date, f.duration, " +
+                "m.id AS mpa_id, m.name AS mpa_name, COUNT(fl.user_id) AS likes_count " +
+                "FROM Films f " +
+                "JOIN Mpa m ON f.mpa_id = m.id " +
+                "LEFT JOIN FilmLike fl ON fl.film_id = f.id " +
+                "GROUP BY f.id, f.name, f.description, f.release_date, f.duration, m.id, m.name " +
+                "ORDER BY likes_count DESC " +
+                "LIMIT ?";
+        return jdbcTemplate.query(sql, filmRowMapper, count);
     }
 }

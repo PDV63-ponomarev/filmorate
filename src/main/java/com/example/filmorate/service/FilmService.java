@@ -7,6 +7,7 @@ import com.example.filmorate.storage.FilmStorage;
 import com.example.filmorate.storage.UserStorage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -16,11 +17,16 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class FilmService {
 
     private final FilmStorage filmStorage;
     private final UserStorage userStorage;
+
+    public FilmService(@Qualifier("filmDBStorage") FilmStorage filmStorage,
+                       @Qualifier("userDBStorage") UserStorage userStorage) {
+        this.filmStorage = filmStorage;
+        this.userStorage = userStorage;
+    }
 
     public List<Film> findAll() {
         return filmStorage.findAll();
