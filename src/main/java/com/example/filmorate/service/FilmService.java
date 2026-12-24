@@ -51,40 +51,31 @@ public class FilmService {
         return  filmStorage.findById(filmId);
     }
 
-
     public Film addLike(long filmId, long userId) {
-        Film film = getFilmOrThrow(filmId);
-        // проверяем, что пользователь существует
+        getFilmOrThrow(filmId);
         userStorage.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("Пользователь с id=" + userId + " не найден"));
 
-        // Set сам защитит от повторного лайка
-        film.getLikes().add(userId);
-        filmStorage.update(film);
-
+        filmStorage.addLike(filmId, userId);
         log.info("Пользователь {} поставил лайк фильму {}", userId, filmId);
-        return film;
+
+        return getFilmOrThrow(filmId);
     }
 
     public Film removeLike(long filmId, long userId) {
+        getFilmOrThrow(filmId);
         userStorage.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("Пользователь с id=" + userId + " не найден"));
 
-        Film film = getFilmOrThrow(filmId);
-        film.getLikes().remove(userId);
-        filmStorage.update(film);
-
+        filmStorage.removeLike(filmId, userId);
         log.info("Пользователь {} убрал лайк с фильма {}", userId, filmId);
-        return film;
+
+        return getFilmOrThrow(filmId);
     }
 
     public List<Film> getPopular(int count) {
-        return filmStorage.findAll().stream()
-                .sorted(Comparator.comparingInt((Film f) -> f.getLikes().size()).reversed())
-                .limit(count)
-                .collect(Collectors.toList());
+        return filmStorage.getPopular(count);
     }
-
 
     private Film getFilmOrThrow(long id) {
         return filmStorage.findById(id)
