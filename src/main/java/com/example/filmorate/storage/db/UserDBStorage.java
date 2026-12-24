@@ -5,25 +5,19 @@ import com.example.filmorate.exception.UserNotFoundException;
 import com.example.filmorate.model.User;
 import com.example.filmorate.storage.UserStorage;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Primary;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
-import org.springframework.jdbc.support.rowset.SqlRowSet;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.*;
 
 import org.slf4j.Logger;
-import org.springframework.stereotype.Service;
 
 @Component
 public class UserDBStorage implements UserStorage {

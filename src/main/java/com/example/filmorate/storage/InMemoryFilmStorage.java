@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
 @Slf4j
@@ -84,5 +85,31 @@ public class InMemoryFilmStorage implements FilmStorage{
     public Optional<Film> findById(Long filmId) {
         log.info("GET. Запрос фильма с ID: {}", filmId);
         return Optional.ofNullable(films.get(filmId));
+    }
+
+    @Override
+    public void addLike(long filmId, long userId) {
+        Film film = films.get(filmId);
+        if (film == null) {
+            throw new FilmNotFoundException("Фильм с id=" + filmId + " не найден");
+        }
+        film.getLikes().add(userId); // Set сам защитит от повторного лайка
+    }
+
+    @Override
+    public void removeLike(long filmId, long userId) {
+        Film film = films.get(filmId);
+        if (film == null) {
+            throw new FilmNotFoundException("Фильм с id=" + filmId + " не найден");
+        }
+        film.getLikes().remove(userId);
+    }
+
+    @Override
+    public List<Film> getPopular(int count) {
+        return films.values().stream()
+                .sorted(Comparator.comparingInt((Film f) -> f.getLikes().size()).reversed())
+                .limit(count)
+                .collect(Collectors.toList());
     }
 }
