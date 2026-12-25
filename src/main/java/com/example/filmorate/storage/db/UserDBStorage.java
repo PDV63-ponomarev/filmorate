@@ -2,6 +2,7 @@ package com.example.filmorate.storage.db;
 
 import com.example.filmorate.exception.UserAlreadyExistException;
 import com.example.filmorate.exception.UserNotFoundException;
+import com.example.filmorate.model.FriendshipStatus;
 import com.example.filmorate.model.User;
 import com.example.filmorate.storage.UserStorage;
 import org.slf4j.LoggerFactory;
@@ -42,6 +43,7 @@ public class UserDBStorage implements UserStorage {
     public List<User> findAll() {
         log.info("Запрос списка пользователей");
         List<User> users = jdbcTemplate.query("SELECT * FROM users", userRowMapper);
+        users.forEach(this::fillFriends);
         log.info("Найдено пользователей: {}", users.size());
         return users;
     }
@@ -74,6 +76,7 @@ public class UserDBStorage implements UserStorage {
             log.info("Добавлен пользователь: {} c ID: {}", user.getName(), user.getId());
             return user;
         } catch (DuplicateKeyException e) {
+            log.error("DuplicateKeyException: {}", e.getMessage());
             throw new UserAlreadyExistException("email или login уже существует");
         }
     }
@@ -133,7 +136,9 @@ public class UserDBStorage implements UserStorage {
             return Optional.empty();
         }
         log.info("Найден пользователь: id={}, name={}", users.get(0).getId(), users.get(0).getName());
-        return Optional.of(users.get(0));
+        User user = users.get(0);
+        fillFriends(user);
+        return Optional.of(user);
     }
 
     @Override
@@ -188,4 +193,15 @@ public class UserDBStorage implements UserStorage {
         return jdbcTemplate.query(sql, userRowMapper, userId, otherId);
     }
 
+    private void fillFriends(User user) {
+        String sql = "SELECT friend_id, status FROM Friendship WHERE user_id = ?";
+        Map<Long, FriendshipStatus> friends = new HashMap<>();
+        jdbcTemplate.query(sql, rs -> {
+            friends.put(
+                    rs.getLong("friend_id"),
+                    FriendshipStatus.valueOf(rs.getString("status"))
+            );
+        }, user.getId());
+        user.setFriends(friends);
+    }
 }

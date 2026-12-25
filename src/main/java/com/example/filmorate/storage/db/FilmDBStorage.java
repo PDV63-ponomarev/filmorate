@@ -4,6 +4,8 @@ import com.example.filmorate.exception.FilmAlreadyExistException;
 import com.example.filmorate.exception.FilmNotFoundException;
 import com.example.filmorate.exception.UserNotFoundException;
 import com.example.filmorate.model.Film;
+import com.example.filmorate.model.Genre;
+import com.example.filmorate.model.User;
 import com.example.filmorate.storage.FilmStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,8 +22,11 @@ import org.springframework.stereotype.Service;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class FilmDBStorage implements FilmStorage {
@@ -48,6 +53,7 @@ public class FilmDBStorage implements FilmStorage {
         log.info("Запрос списка фильмов");
         List<Film> films = jdbcTemplate.query("SELECT * FROM films", filmRowMapper);
         log.info("Найдено фильмов: {}", films.size());
+        films.forEach(this::fillGenres);
         return films;
     }
 
@@ -136,7 +142,9 @@ public class FilmDBStorage implements FilmStorage {
         }
 
         log.info("Найден : id={}, name={}", films.get(0).getId(), films.get(0).getName());
-        return Optional.of(films.get(0));
+        Film film = films.get(0);
+        fillGenres(film);
+        return Optional.of(film);
     }
 
     @Override
@@ -170,5 +178,15 @@ public class FilmDBStorage implements FilmStorage {
                 "ORDER BY likes_count DESC " +
                 "LIMIT ?";
         return jdbcTemplate.query(sql, filmRowMapper, count);
+    }
+
+    private void fillGenres(Film film) {
+        String sql = "SELECT genre_id FROM FilmGenre WHERE film_id = ?";
+        List<Integer> ids = jdbcTemplate.query(sql,
+                (rs, rn) -> rs.getInt("genre_id"), film.getId());
+        Set<Genre> genres = ids.stream()
+                .map(id -> Genre.values()[id - 1]) // если id с 1, а ordinal с 0
+                .collect(Collectors.toSet());
+        film.setGenres(genres);
     }
 }
