@@ -1,9 +1,16 @@
 package com.example.filmorate.model;
 
-public enum Mpa {
-    G,
-    PG,
-    PG13,
-    R,
-    NC
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Mpa {
+    private Long id;
+    private String name;
 }

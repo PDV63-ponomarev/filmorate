@@ -82,7 +82,9 @@ SELECT v.user_id, v.friend_id, v.status
 FROM (VALUES (1, 2, 'UNCONFIRMED'),
              (1, 3, 'UNCONFIRMED'),
              (2, 4, 'CONFIRMED'),
+             (4, 2, 'CONFIRMED'),
              (3, 5, 'UNCONFIRMED'),
-             (3,6, 'CONFIRMED')
+             (3,6, 'CONFIRMED'),
+             (6, 3, 'CONFIRMED')
          ) as v(user_id, friend_id, status)
 WHERE NOT EXISTS (SELECT 1 FROM Friendship);

@@ -5,6 +5,7 @@ import com.example.filmorate.exception.FilmNotFoundException;
 import com.example.filmorate.exception.UserNotFoundException;
 import com.example.filmorate.model.Film;
 import com.example.filmorate.model.Genre;
+import com.example.filmorate.model.Mpa;
 import com.example.filmorate.model.User;
 import com.example.filmorate.storage.FilmStorage;
 import org.slf4j.Logger;
@@ -45,15 +46,25 @@ public class FilmDBStorage implements FilmStorage {
             .description(rs.getString("description"))
             .release_date(rs.getObject("release_date", LocalDate.class))
             .duration(rs.getInt("duration"))
+            .mpa(Mpa.builder()
+                    .id(rs.getLong("mpa_id"))
+                    .name(rs.getString("mpa_name"))
+                    .build())
             .build();
 
 
     @Override
     public List<Film> findAll() {
         log.info("Запрос списка фильмов");
-        List<Film> films = jdbcTemplate.query("SELECT * FROM films", filmRowMapper);
+        String sql = "SELECT f.id, f.name, f.description, f.release_date, f.duration,\n" +
+                "       m.id AS mpa_id, m.name AS mpa_name\n" +
+                "FROM Films f\n" +
+                "JOIN Mpa m ON f.mpa_id = m.id";
+        String sql2 = "SELECT * FROM films";
+        List<Film> films = jdbcTemplate.query(sql, filmRowMapper);
         log.info("Найдено фильмов: {}", films.size());
         films.forEach(this::fillGenres);
+        films.forEach(this::fillLikes);
         return films;
     }
 
@@ -133,8 +144,12 @@ public class FilmDBStorage implements FilmStorage {
     @Override
     public Optional<Film> findById(Long id) {
 
+        String sql = "SELECT f.id, f.name, f.description, f.release_date, f.duration, " +
+                "m.id AS mpa_id, m.name AS mpa_name " +
+                "FROM Films f JOIN Mpa m ON f.mpa_id = m.id WHERE f.id = ?";
+        String sql2 = "SELECT * FROM films WHERE id = ?";
         log.info("Запрос фильма с id={}", id);
-        List<Film> films = jdbcTemplate.query("SELECT * FROM films WHERE id = ?", filmRowMapper, id);
+        List<Film> films = jdbcTemplate.query(sql, filmRowMapper, id);
 
         if (films.isEmpty()) {
             log.info("Фильм с id={} не найден", id);
@@ -144,6 +159,7 @@ public class FilmDBStorage implements FilmStorage {
         log.info("Найден : id={}, name={}", films.get(0).getId(), films.get(0).getName());
         Film film = films.get(0);
         fillGenres(film);
+        fillLikes(film);
         return Optional.of(film);
     }
 
@@ -181,12 +197,20 @@ public class FilmDBStorage implements FilmStorage {
     }
 
     private void fillGenres(Film film) {
-        String sql = "SELECT genre_id FROM FilmGenre WHERE film_id = ?";
-        List<Integer> ids = jdbcTemplate.query(sql,
-                (rs, rn) -> rs.getInt("genre_id"), film.getId());
-        Set<Genre> genres = ids.stream()
-                .map(id -> Genre.values()[id - 1]) // если id с 1, а ordinal с 0
-                .collect(Collectors.toSet());
-        film.setGenres(genres);
+        String sql = "SELECT g.id, g.name FROM Genre g " +
+                "JOIN FilmGenre fg ON fg.genre_id = g.id " +
+                "WHERE fg.film_id = ?";
+        List<Genre> genres = jdbcTemplate.query(sql, (rs, rn) -> Genre.builder()
+                .id(rs.getLong("id"))
+                .name(rs.getString("name"))
+                .build(), film.getId());
+        film.setGenres(new HashSet<>(genres));
+    }
+
+    private void fillLikes(Film film) {
+        String sql = "SELECT user_id FROM FilmLike WHERE film_id = ?";
+        List<Long> likes = jdbcTemplate.query(sql,
+                (rs, rn) -> rs.getLong("user_id"), film.getId());
+        film.setLikes(new HashSet<>(likes));
     }
 }
