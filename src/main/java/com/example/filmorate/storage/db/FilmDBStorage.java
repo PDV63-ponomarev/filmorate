@@ -60,7 +60,6 @@ public class FilmDBStorage implements FilmStorage {
                 "       m.id AS mpa_id, m.name AS mpa_name\n" +
                 "FROM Films f\n" +
                 "JOIN Mpa m ON f.mpa_id = m.id";
-        String sql2 = "SELECT * FROM films";
         List<Film> films = jdbcTemplate.query(sql, filmRowMapper);
         log.info("Найдено фильмов: {}", films.size());
         films.forEach(this::fillGenres);
@@ -73,7 +72,8 @@ public class FilmDBStorage implements FilmStorage {
 
         log.info("Создание нового фильма");
 
-        String insertSql = "INSERT INTO films (name, description, release_date, duration) VALUES (?, ?, ?, ?)";
+        String insertSql = "INSERT INTO Films (name, description, release_date, duration, mpa_id) " +
+                "VALUES (?, ?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         try {
@@ -83,6 +83,7 @@ public class FilmDBStorage implements FilmStorage {
                 ps.setString(2, film.getDescription());
                 ps.setObject(3, film.getRelease_date());
                 ps.setInt(4, film.getDuration());
+                ps.setLong(5, film.getMpa().getId());
                 return ps;
             }, keyHolder);
 
@@ -90,6 +91,16 @@ public class FilmDBStorage implements FilmStorage {
             if (key != null) {
                 film.setId(key.longValue());
             }
+
+            // Сохранение жанра
+            if (film.getGenres() != null) {
+                for (Genre genre : film.getGenres()) {
+                    jdbcTemplate.update(
+                            "INSERT INTO FilmGenre (film_id, genre_id) VALUES (?, ?)",
+                            film.getId(), genre.getId());
+                }
+            }
+
             log.info("Добавлен фильм: {} c ID: {}", film.getName(), film.getId());
             return film;
         } catch (DuplicateKeyException e) {
@@ -107,7 +118,8 @@ public class FilmDBStorage implements FilmStorage {
         }
         long id = film.getId();
 
-        String updateSql = "UPDATE FILMS SET name = ?, description = ?, release_date = ?, duration = ? WHERE id = ?";
+        String updateSql = "UPDATE Films SET name = ?, description = ?, release_date = ?, duration = ?, mpa_id = ?" +
+                " WHERE id = ?";
         int updated;
         try {
             updated = jdbcTemplate.update(updateSql,
@@ -115,6 +127,7 @@ public class FilmDBStorage implements FilmStorage {
                     film.getDescription(),
                     film.getRelease_date(),
                     film.getDuration(),
+                    film.getMpa().getId(),
                     id);
         } catch (DuplicateKeyException e) {
             throw new FilmAlreadyExistException("Фильм с таким именем уже существует");
@@ -122,6 +135,16 @@ public class FilmDBStorage implements FilmStorage {
 
         if (updated == 0) {
             throw new UserNotFoundException("Фильм не найден: id=" + id);
+        }
+
+        // перезапись жанров: удалить старые, вставить новые
+        jdbcTemplate.update("DELETE FROM FilmGenre WHERE film_id = ?", id);
+        if (film.getGenres() != null) {
+            for (Genre genre : film.getGenres()) {
+                jdbcTemplate.update(
+                        "INSERT INTO FilmGenre (film_id, genre_id) VALUES (?, ?)",
+                        id, genre.getId());
+            }
         }
 
         log.info("Обновлён фильм: id={}, name={}", id, film.getName());
@@ -147,7 +170,6 @@ public class FilmDBStorage implements FilmStorage {
         String sql = "SELECT f.id, f.name, f.description, f.release_date, f.duration, " +
                 "m.id AS mpa_id, m.name AS mpa_name " +
                 "FROM Films f JOIN Mpa m ON f.mpa_id = m.id WHERE f.id = ?";
-        String sql2 = "SELECT * FROM films WHERE id = ?";
         log.info("Запрос фильма с id={}", id);
         List<Film> films = jdbcTemplate.query(sql, filmRowMapper, id);
 
