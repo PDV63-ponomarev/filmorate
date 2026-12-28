@@ -38,9 +38,6 @@ WHERE NOT EXISTS (SELECT 1 FROM Users);
 INSERT INTO FilmLike(film_id, user_id)
 SELECT v.film_id, v.user_id
 FROM (VALUES (1, 2),
-             (1, 1),
-             (1, 4),
-             (2, 2),
              (2, 5),
              (3, 2),
              (4, 6),
@@ -88,3 +85,8 @@ FROM (VALUES (1, 2, 'UNCONFIRMED'),
              (6, 3, 'CONFIRMED')
          ) as v(user_id, friend_id, status)
 WHERE NOT EXISTS (SELECT 1 FROM Friendship);
+
+ALTER TABLE Films ALTER COLUMN id RESTART WITH 10;
+ALTER TABLE Users ALTER COLUMN id RESTART WITH 7;
+ALTER TABLE Genre ALTER COLUMN id RESTART WITH 7;
+ALTER TABLE Mpa ALTER COLUMN id RESTART WITH 6;

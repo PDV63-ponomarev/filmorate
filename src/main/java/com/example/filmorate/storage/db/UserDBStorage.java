@@ -153,10 +153,12 @@ public class UserDBStorage implements UserStorage {
         if (!counterStatus.isEmpty()) {
             // Встречная заявка есть -> подтверждаем дружбу у обоих
             jdbcTemplate.update(
-                    "UPDATE Friendship SET status = 'CONFIRMED' WHERE user_id = ? AND friend_id = ?",
+                    "MERGE INTO Friendship (user_id, friend_id, status)" +
+                            " KEY (user_id, friend_id) VALUES (?, ?, 'CONFIRMED')",
                     userId, friendId);
             jdbcTemplate.update(
-                    "UPDATE Friendship SET status = 'CONFIRMED' WHERE user_id = ? AND friend_id = ?",
+                    "MERGE INTO Friendship (user_id, friend_id, status)" +
+                            " KEY (user_id, friend_id) VALUES (?, ?, 'CONFIRMED')",
                     friendId, userId);
             log.info("Дружба между {} и {} подтверждена", userId, friendId);
         } else {

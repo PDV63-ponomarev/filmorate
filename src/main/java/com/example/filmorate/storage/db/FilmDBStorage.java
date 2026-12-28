@@ -104,6 +104,7 @@ public class FilmDBStorage implements FilmStorage {
             log.info("Добавлен фильм: {} c ID: {}", film.getName(), film.getId());
             return film;
         } catch (DuplicateKeyException e) {
+            log.error("DuplicateKeyException: {}", e.getMessage());
             throw new FilmAlreadyExistException("Фильм с таким именем уже существует");
         }
     }
@@ -134,7 +135,7 @@ public class FilmDBStorage implements FilmStorage {
         }
 
         if (updated == 0) {
-            throw new UserNotFoundException("Фильм не найден: id=" + id);
+            throw new FilmNotFoundException("Фильм не найден: id=" + id);
         }
 
         // перезапись жанров: удалить старые, вставить новые
